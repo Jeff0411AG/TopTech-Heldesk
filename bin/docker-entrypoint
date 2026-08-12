@@ -85,6 +85,9 @@ if [ "$1" = 'zammad-init' ]; then
 
     echo Synchronizing locales and translations...
     bundle exec rails r "Locale.sync; Translation.sync"
+
+    echo Applying TopTech Helpdesk branding to synchronized translations...
+    bundle exec ruby bin/rails runner "require Rails.root.join('lib/toptech_branding'); ToptechBranding.rebrand_translations!; ToptechBranding.rebrand_existing_resources!"
   fi
 
   # es config
