@@ -4,5 +4,5 @@
   <rect x="0" y="1" width="48" height="48" rx="12" fill="#0F4C81"/>
   <path d="M10 14H38V19H27V37H21V19H10V14Z" fill="#FFFFFF"/>
   <circle cx="36" cy="37" r="4" fill="#28A9E0"/>
-  <text x="58" y="31" fill="#0F4C81" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700">TopTech Helpdesk</text>
+  <text x="58" y="31" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700">TopTech Helpdesk</text>
 </svg>

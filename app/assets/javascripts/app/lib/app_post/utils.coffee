@@ -1171,10 +1171,11 @@ class App.Utils
   @icon: (name, className = '') ->
     return if !name
 
-    # The product mark is deliberately served as a standalone SVG instead of
-    # the shared icon sprite, allowing it to be replaced without rebuilding it.
-    if name is 'logo'
-      return "<img class=\"icon icon-logo #{className}\" src=\"/assets/images/icons/logo.svg\" alt=\"TopTech Helpdesk\">"
+    # Product branding is deliberately served as standalone SVGs instead of
+    # the shared icon sprite, allowing all visible brand marks to be replaced
+    # consistently without rebuilding that sprite.
+    if name in ['logo', 'full-logo', 'logotype']
+      return "<img class=\"icon icon-#{name} #{className}\" src=\"/assets/images/icons/#{name}.svg\" alt=\"TopTech Helpdesk\">"
 
     # rtl support
     # ===========
