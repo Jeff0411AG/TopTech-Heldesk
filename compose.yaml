@@ -1,0 +1,140 @@
+name: toptech-helpdesk
+
+x-toptech-service: &toptech-service
+  image: toptech-helpdesk:local
+  build:
+    context: .
+    args:
+      COMMIT_SHA: ${COMMIT_SHA:-local}
+  init: true
+  restart: unless-stopped
+  environment: &toptech-environment
+    MEMCACHE_SERVERS: memcached:11211
+    POSTGRESQL_DB: ${POSTGRES_DB:-toptech_production}
+    POSTGRESQL_HOST: postgresql
+    POSTGRESQL_USER: ${POSTGRES_USER:-toptech}
+    POSTGRESQL_PASS: ${POSTGRES_PASS:-change-this-password}
+    POSTGRESQL_PORT: 5432
+    POSTGRESQL_OPTIONS: ?pool=50
+    REDIS_URL: redis://redis:6379
+    BACKUP_DIR: /var/tmp/toptech
+    BACKUP_TIME: ${BACKUP_TIME:-03:00}
+    HOLD_DAYS: ${HOLD_DAYS:-10}
+    TZ: ${TZ:-America/Lima}
+    ELASTICSEARCH_ENABLED: ${ELASTICSEARCH_ENABLED:-true}
+    ELASTICSEARCH_HOST: elasticsearch
+    ELASTICSEARCH_PORT: 9200
+    ELASTICSEARCH_SCHEMA: http
+    ELASTICSEARCH_NAMESPACE: toptech
+    ELASTICSEARCH_REINDEX: ${ELASTICSEARCH_REINDEX:-true}
+    NGINX_PORT: 8080
+    NGINX_SERVER_NAME: ${NGINX_SERVER_NAME:-_}
+    ZAMMAD_HTTP_TYPE: ${ZAMMAD_HTTP_TYPE:-http}
+    ZAMMAD_FQDN: ${ZAMMAD_FQDN:-localhost}
+  volumes:
+    - backup:/var/tmp/zammad:ro
+    - storage:/opt/zammad/storage
+  depends_on:
+    memcached:
+      condition: service_healthy
+    postgresql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  backup:
+    <<: *toptech-service
+    command: ["zammad-backup"]
+    user: "0:0"
+    volumes:
+      - backup:/var/tmp/zammad
+      - storage:/opt/zammad/storage
+
+  elasticsearch:
+    image: elasticsearch:9.4.4
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: ${ELASTICSEARCH_JAVA_OPTS:--Xms1g -Xmx1g}
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+
+  init:
+    <<: *toptech-service
+    command: ["zammad-init"]
+    restart: on-failure
+    user: "0:0"
+
+  memcached:
+    image: memcached:1.6.45-alpine
+    command: memcached -m 256M
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "11211"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  nginx:
+    <<: *toptech-service
+    command: ["zammad-nginx"]
+    init: false
+    ports:
+      - "${PORT:-8080}:8080"
+    depends_on:
+      railsserver:
+        condition: service_healthy
+
+  postgresql:
+    image: postgres:17.10-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-toptech_production}
+      POSTGRES_USER: ${POSTGRES_USER:-toptech}
+      POSTGRES_PASSWORD: ${POSTGRES_PASS:-change-this-password}
+    volumes:
+      - postgresql-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+
+  railsserver:
+    <<: *toptech-service
+    command: ["zammad-railsserver"]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:3000"]
+      interval: 30s
+      timeout: 5s
+      start_period: 120s
+      retries: 3
+
+  redis:
+    image: redis:8.10-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  scheduler:
+    <<: *toptech-service
+    command: ["zammad-scheduler"]
+
+  websocket:
+    <<: *toptech-service
+    command: ["zammad-websocket"]
+
+volumes:
+  backup:
+  elasticsearch-data:
+  postgresql-data:
+  redis-data:
+  storage:

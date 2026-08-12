@@ -1,0 +1,27 @@
+.template_browser-core_capybara:
+  stage: browser
+  extends:
+    - .job_rules_default
+    - .tags_docker_low_concurrency
+  script:
+    - !reference [.scripts, zammad_ci_test_prepare]
+    - bundle exec rspec --require ./spec/rspec_extensions.rb --fail-fast -t ~integration -t ~searchindex spec/system
+
+.template_browser-core_capybara_chrome:
+  extends:
+    - .template_browser-core_capybara
+    - .variables_selenium_chrome
+  services:
+    - !reference [.services, postgresql]
+    - !reference [.services, selenium-chrome]
+    - !reference [.services, redis]
+
+.template_browser-core_capybara_firefox:
+  extends:
+    - .template_browser-core_capybara
+    - .job_rules_manual_in_mr
+    - .variables_selenium_firefox
+  services:
+    - !reference [.services, postgresql]
+    - !reference [.services, selenium-firefox]
+    - !reference [.services, redis]

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#
+# zammad backup script config
+#
+# Learn more about the options below at
+# Configure backups according to your TopTech Helpdesk deployment procedures.
+
+BACKUP_DIR='/var/tmp/zammad_backup'
+HOLD_DAYS='10'
+FULL_FS_DUMP='no'
+DEBUG='no'

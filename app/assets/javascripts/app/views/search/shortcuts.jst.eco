@@ -1,0 +1,10 @@
+<ul class="dropdown-menu dropdown-menu-right" role="menu">
+  <li class="dropdown-header"><%- @T('Suggested searches') %></li>
+  <% for shortcut in @shortcuts: %>
+  <li role="presentation">
+    <a class="js-shortcut" data-query="<%- shortcut.query %>" role="menuitem" tabindex="-1">
+      <%- @T(shortcut.label, (shortcut.labelArgs || [])...) %>
+    </a>
+  </li>
+  <% end %>
+</ul>
