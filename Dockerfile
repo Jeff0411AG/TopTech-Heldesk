@@ -22,7 +22,8 @@ ENV RAILS_ENV="production" \
 # Use `postgresql-client` meta-package to have the latest `pg_dump` that works even with the latest PostgreSQL versions.
 #   https://github.com/zammad/zammad/issues/6009
 # Remove sendmail binary from image, as it could receive emails that will go nowhere.
-RUN apt-get update -qq && \
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g; s|http://security.debian.org|https://security.debian.org|g' /etc/apt/sources.list.d/debian.sources && \
+    apt-get update -qq && \
     apt-get install -y postgresql-common && \
     /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y && \
     apt-get install -y --no-install-recommends curl libimlib2 libpq5 nginx gnupg postgresql-client && \
