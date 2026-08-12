@@ -31,6 +31,8 @@ x-toptech-service: &toptech-service
     NGINX_SERVER_NAME: ${NGINX_SERVER_NAME:-_}
     ZAMMAD_HTTP_TYPE: ${ZAMMAD_HTTP_TYPE:-http}
     ZAMMAD_FQDN: ${ZAMMAD_FQDN:-localhost}
+    ZAMMAD_RAILSSERVER_HOST: railsserver
+    ZAMMAD_WEBSOCKET_HOST: websocket
   volumes:
     - backup:/var/tmp/zammad:ro
     - storage:/opt/zammad/storage
